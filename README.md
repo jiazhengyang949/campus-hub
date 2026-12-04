@@ -8,7 +8,7 @@
 | 端 | 技术 |
 | --- | --- |
 | PC 管理端 | Vue 3 + Element Plus + Vite |
-| 移动端 | uni-app（H5 预览 / 可发行微信小程序）+ Vue 3 |
+| 移动端 | uni-app + Vue 3，**一套源码编译 H5 与微信小程序**（均已实测构建通过） |
 | 后端 | Express 4 + MySQL（mysql2），支持 memory 驱动免数据库演示 |
 | 素材 | ImageGen AIGC 生成，Pillow 转 WebP |
 
@@ -27,6 +27,27 @@ cd mobile && npm install && npm run dev:h5    # http://localhost:5174
 
 演示账号：`admin / 123456`（管理端）、`student / 123456`（移动端）。
 
+## 微信小程序运行
+
+移动端是标准 uni-app Vue 3 CLI 工程，与 H5 共用同一份源码：
+
+```bash
+cd mobile
+npm run dev:mp-weixin      # 开发模式，输出到 dist/build/mp-weixin
+npm run build:mp-weixin    # 生产构建
+```
+
+用**微信开发者工具**导入 `mobile/dist/build/mp-weixin` 即可运行（也可用 HBuilderX 导入 `mobile/` 后发行到微信小程序）。
+
+- 开发者工具中需勾选「详情 → 本地设置 → 不校验合法域名」，因为请求地址是 `http://localhost:3000/api`。
+- 真机调试时把 `mobile/src/api/request.js` 中的 `BASE_URL` 改为电脑在局域网中的 IP，例如 `http://192.168.1.10:3000/api`。
+- 两套命令的产物互不影响：`npm run build:h5` → `dist/build/h5`；`npm run build:mp-weixin` → `dist/build/mp-weixin`。
+
+## 答辩材料
+
+- `docs/答辩讲解稿.md`：2 分钟视频**逐字稿** + 录屏分镜表 + 录制前准备（按考核文档要求顺序）。
+- `docs/答辩代码问答手册.md`：26 道代码级追问及回答要点，覆盖后端分层、鉴权、脱敏、小程序双端编译等。
+
 ## 目录结构
 
 ```
@@ -42,10 +63,12 @@ campus-service/
 │   ├── AI使用声明.md
 │   ├── 通义灵码使用记录.md
 │   ├── prompts.md
+│   ├── 答辩讲解稿.md           2 分钟视频逐字稿 + 分镜
+│   ├── 答辩代码问答手册.md      随机追问准备
 │   └── 授权凭证/
 ├── server/                    Express 分层后端 + 自动化测试
 ├── admin/                     Vue 3 PC 管理端
-├── mobile/                    uni-app 移动端（H5 + 小程序配置）
+├── mobile/                    uni-app 移动端（H5 + 微信小程序双端编译）
 └── 需求实现对照表.md            按考核文档逐条对照
 ```
 

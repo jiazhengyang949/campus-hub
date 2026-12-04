@@ -1,15 +1,23 @@
 {
   "pages": [
-    { "path": "pages/Home", "style": { "navigationBarTitleText": "首页" } },
-    { "path": "pages/LostFound", "style": { "navigationBarTitleText": "失物招领" } },
+    { "path": "pages/Home", "style": { "navigationBarTitleText": "CampusHub 首页" } },
+    { "path": "pages/LostFound", "style": { "navigationBarTitleText": "失物招领", "enablePullDownRefresh": true } },
     { "path": "pages/Activities", "style": { "navigationBarTitleText": "校园活动" } },
     { "path": "pages/Schedule", "style": { "navigationBarTitleText": "我的课表" } },
     { "path": "pages/Mine", "style": { "navigationBarTitleText": "我的" } },
     { "path": "pages/Login", "style": { "navigationBarTitleText": "登录" } }
   ],
-  "globalStyle": { "navigationBarBackgroundColor": "#4f46e5", "navigationBarTextStyle": "white", "backgroundColor": "#f7f8fc" },
+  "globalStyle": {
+    "navigationBarBackgroundColor": "#4f46e5",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#f7f8fc",
+    "backgroundTextStyle": "light"
+  },
   "tabBar": {
-    "color": "#9ca3af", "selectedColor": "#4f46e5",
+    "color": "#9ca3af",
+    "selectedColor": "#4f46e5",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "white",
     "list": [
       { "pagePath": "pages/Home", "text": "首页" },
       { "pagePath": "pages/LostFound", "text": "失物" },

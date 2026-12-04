@@ -1,16 +1,12 @@
 import { defineConfig } from 'vite';
-import vue from '@vitejs/plugin-vue';
+import uni from '@dcloudio/vite-plugin-uni';
 
-// H5 运行配置；uni-app 工程结构（pages.json / manifest.json）保留，
-// HBuilderX 可直接发行到微信小程序。两端共用 /api 后端接口。
+// 一套 Vue 3 源码双端编译：H5 / 微信小程序
+// H5 下 /api 走 vite 代理；小程序下走 manifest.json 配置的绝对地址。
 export default defineConfig({
-  plugins: [vue()],
+  plugins: [uni()],
   server: {
     port: 5174,
-    proxy: { '/api': { target: 'http://localhost:3000', changeOrigin: true } }
-  },
-  preview: {
-    port: 4174,
     proxy: { '/api': { target: 'http://localhost:3000', changeOrigin: true } }
   }
 });
