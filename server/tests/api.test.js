@@ -136,6 +136,59 @@ test('课表 CRUD 与归属校验', async () => {
   assert.equal(removed.json.code, 0);
 });
 
+// ===== 以下为复查发现的 bug 的回归测试 =====
+
+test('管理端启停用户真正生效（字符串 ID）', async () => {
+  const admin = await call('POST', '/api/auth/login', { username: 'admin', password: '123456' });
+  const token = admin.json.data.token;
+  const set = await call('PUT', '/api/admin/users/2/status', { status: 0 }, token);
+  assert.equal(set.json.code, 0);
+  const users = await call('GET', '/api/admin/users', undefined, token);
+  assert.equal(users.json.data.list.find(u => u.id === 2).status, 0);
+  await call('PUT', '/api/admin/users/2/status', { status: 1 }, token); // 还原
+});
+
+test('失物修改真正生效（字符串 ID）', async () => {
+  const student = await call('POST', '/api/auth/login', { username: 'student', password: '123456' });
+  const token = student.json.data.token;
+  const created = await call('POST', '/api/lost-found', { type: 'lost', title: 'ID归一化测试', contact: '13900000000' }, token);
+  const id = created.json.data.id;
+  const updated = await call('PUT', `/api/lost-found/${id}`, { title: '已更新标题', status: 'closed' }, token);
+  assert.equal(updated.json.data.title, '已更新标题');
+  assert.equal(updated.json.data.status, 'closed');
+  const detail = await call('GET', `/api/lost-found/${id}`);
+  assert.equal(detail.json.data.title, '已更新标题');
+});
+
+test('空联系方式不会让公开列表 500', async () => {
+  const student = await call('POST', '/api/auth/login', { username: 'student', password: '123456' });
+  const created = await call('POST', '/api/lost-found', { type: 'found', title: '无联系方式发布' }, student.json.data.token);
+  assert.equal(created.json.code, 0);
+  const pub = await call('GET', '/api/lost-found');
+  assert.equal(pub.json.code, 0);
+  assert.ok(pub.json.data.list.some(x => x.title === '无联系方式发布'));
+  assert.equal(typeof pub.json.data.list.find(x => x.title === '无联系方式发布').contact, 'string');
+});
+
+test('更新非法枚举与越界节次被拒绝', async () => {
+  const student = await call('POST', '/api/auth/login', { username: 'student', password: '123456' });
+  const token = student.json.data.token;
+  const lf = await call('POST', '/api/lost-found', { type: 'lost', title: '枚举校验测试', contact: '13900000000' }, token);
+  const bad = await call('PUT', `/api/lost-found/${lf.json.data.id}`, { type: 'INVALID_TYPE' }, token);
+  assert.ok(bad.json.code !== 0);
+  const sched = await call('POST', '/api/schedules', { course_name: '边界测试', weekday: 1, start_period: 1, end_period: 2 }, token);
+  const badSched = await call('PUT', `/api/schedules/${sched.json.data.id}`, { weekday: 9 }, token);
+  assert.ok(badSched.json.code !== 0);
+  const badPeriod = await call('PUT', `/api/schedules/${sched.json.data.id}`, { start_period: 8, end_period: 3 }, token);
+  assert.ok(badPeriod.json.code !== 0);
+});
+
+test('业务 404 返回 HTTP 404 语义状态', async () => {
+  const r = await call('GET', '/api/lost-found/99999');
+  assert.equal(r.status, 404);
+  assert.equal(r.json.code, 404);
+});
+
 test('接口限流生效（登录 10 次/分钟）', async () => {
   let hit = false;
   for (let i = 0; i < 15; i++) {
@@ -144,3 +197,4 @@ test('接口限流生效（登录 10 次/分钟）', async () => {
   }
   assert.equal(hit, true);
 });
+

@@ -58,14 +58,14 @@ async function update(id, data) {
     if (!['open', 'closed'].includes(data.status)) throw new BizError(400, '状态值不合法');
     fields.status = data.status;
   }
-  await db.activities.update(id, fields);
-  return detail(id);
+  await db.activities.update(Number(id), fields);
+  return detail(Number(id));
 }
 
 async function remove(id) {
   const a = await db.activities.findById(Number(id));
   if (!a) throw new BizError(404, '活动不存在');
-  await db.activities.remove(id);
+  await db.activities.remove(Number(id));
   return { id: Number(id) };
 }
 

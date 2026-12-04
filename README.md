@@ -49,6 +49,16 @@ campus-service/
 └── 需求实现对照表.md            按考核文档逐条对照
 ```
 
+## 后端守护进程（可选）
+
+```bash
+cd server
+npm install -g pm2
+pm2 start app.js --name campus-hub-server
+pm2 logs campus-hub-server     # 查看日志
+pm2 stop campus-hub-server     # 停止
+```
+
 ## Git 初始化
 
 ```bash

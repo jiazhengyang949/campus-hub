@@ -33,21 +33,23 @@ const store = {
 const clone = (o) => (o ? JSON.parse(JSON.stringify(o)) : null);
 const clones = (a) => a.map(clone);
 const page = (arr, p, l) => ({ rows: clones(arr.slice((p - 1) * l, p * l)), total: arr.length });
+/** ID 归一：路由参数是字符串，内存表用数字，统一转数字避免严格比较失效 */
+const nid = (id) => Number(id);
 
 module.exports = {
   async ping() {},
 
   users: {
     findByUsername: (u) => clone(store.users.find(x => x.username === u)),
-    findById: (id) => clone(store.users.find(x => x.id === id)),
+    findById: (id) => clone(store.users.find(x => x.id === nid(id))),
     list: (p, l) => page(store.users, p, l),
     create: (d) => {
       const row = { id: ++seq.users, password_hash: d.passwordHash, nickname: d.nickname, phone: d.phone, role: d.role, status: 1, created_at: new Date(), username: d.username };
       store.users.push(row);
       return clone(row);
     },
-    updateStatus: (id, status) => { const u = store.users.find(x => x.id === id); if (u) u.status = status; },
-    updateProfile: (id, d) => { const u = store.users.find(x => x.id === id); if (u) Object.assign(u, d); }
+    updateStatus: (id, status) => { const u = store.users.find(x => x.id === nid(id)); if (u) u.status = status; },
+    updateProfile: (id, d) => { const u = store.users.find(x => x.id === nid(id)); if (u) Object.assign(u, d); }
   },
 
   lostFound: {
@@ -56,19 +58,19 @@ module.exports = {
       rows = rows.slice().sort((a, b) => b.id - a.id);
       return page(rows, p, l);
     },
-    findById: (id) => clone(store.lostFound.find(x => x.id === id)),
+    findById: (id) => clone(store.lostFound.find(x => x.id === nid(id))),
     create: (d) => { const id = ++seq.lostFound; store.lostFound.push({ id, ...d, created_at: new Date() }); return id; },
-    update: (id, fields) => { const r = store.lostFound.find(x => x.id === id); if (r) Object.assign(r, fields); },
-    remove: (id) => { store.lostFound = store.lostFound.filter(x => x.id !== id); },
-    claim: (id) => { const r = store.lostFound.find(x => x.id === id); if (r) r.status = 'claimed'; }
+    update: (id, fields) => { const r = store.lostFound.find(x => x.id === nid(id)); if (r) Object.assign(r, fields); },
+    remove: (id) => { store.lostFound = store.lostFound.filter(x => x.id !== nid(id)); },
+    claim: (id) => { const r = store.lostFound.find(x => x.id === nid(id)); if (r) r.status = 'claimed'; }
   },
 
   activities: {
     list: ({ status, page: p, limit: l }) => page(store.activities.filter(x => !status || x.status === status), p, l),
-    findById: (id) => clone(store.activities.find(x => x.id === id)),
+    findById: (id) => clone(store.activities.find(x => x.id === nid(id))),
     create: (d) => { const id = ++seq.activities; store.activities.push({ id, ...d, created_at: new Date() }); return id; },
-    update: (id, fields) => { const r = store.activities.find(x => x.id === id); if (r) Object.assign(r, fields); },
-    remove: (id) => { store.activities = store.activities.filter(x => x.id !== id); store.signups = store.signups.filter(x => x.activity_id !== id); },
+    update: (id, fields) => { const r = store.activities.find(x => x.id === nid(id)); if (r) Object.assign(r, fields); },
+    remove: (id) => { store.activities = store.activities.filter(x => x.id !== nid(id)); store.signups = store.signups.filter(x => x.activity_id !== nid(id)); },
     countSignups: async (id) => store.signups.filter(x => x.activity_id === id).length,
     signup: async (activityId, userId) => { if (store.signups.some(x => x.activity_id === activityId && x.user_id === userId)) { const e = new Error('DUPLICATE_SIGNUP'); e.code = 'ER_DUP_ENTRY'; throw e; } store.signups.push({ id: ++seq.signups, activity_id: activityId, user_id: userId, created_at: new Date() }); },
     cancelSignup: (activityId, userId) => { store.signups = store.signups.filter(x => !(x.activity_id === activityId && x.user_id === userId)); },
@@ -78,16 +80,16 @@ module.exports = {
 
   schedules: {
     listByUser: (userId) => clones(store.schedules.filter(x => x.user_id === userId).sort((a, b) => a.weekday - b.weekday || a.start_period - b.start_period)),
-    findById: (id) => clone(store.schedules.find(x => x.id === id)),
+    findById: (id) => clone(store.schedules.find(x => x.id === nid(id))),
     create: (d) => { const id = ++seq.schedules; store.schedules.push({ id, ...d }); return id; },
-    update: (id, fields) => { const r = store.schedules.find(x => x.id === id); if (r) Object.assign(r, fields); },
-    remove: (id) => { store.schedules = store.schedules.filter(x => x.id !== id); }
+    update: (id, fields) => { const r = store.schedules.find(x => x.id === nid(id)); if (r) Object.assign(r, fields); },
+    remove: (id) => { store.schedules = store.schedules.filter(x => x.id !== nid(id)); }
   },
 
   notifications: {
     listByUser: (userId) => clones(store.notifications.filter(x => x.user_id === userId).slice(0, 50)),
     create: async (userId, title, content) => { const id = ++seq.notifications; store.notifications.push({ id, user_id: userId, title, content, is_read: 0, created_at: new Date() }); return id; },
-    markRead: (id, userId) => { const n = store.notifications.find(x => x.id === id && x.user_id === userId); if (n) n.is_read = 1; }
+    markRead: (id, userId) => { const n = store.notifications.find(x => x.id === nid(id) && x.user_id === userId); if (n) n.is_read = 1; }
   },
 
   stats: async () => ({ users: store.users.length, lostFound: store.lostFound.length, activities: store.activities.length, signups: store.signups.length })

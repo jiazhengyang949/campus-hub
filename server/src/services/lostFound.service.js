@@ -29,7 +29,7 @@ async function create(data, user) {
     description: clean(data.description || '', '描述', 500),
     location: clean(data.location || '', '地点', 100),
     image_url: String(data.image_url || '').slice(0, 255),
-    contact: clean(data.contact || user.id, '联系方式', 50),
+    contact: String(data.contact || user.id || ''),
     status: 'open'
   };
   const id = await db.lostFound.create(payload);
@@ -48,15 +48,16 @@ async function update(id, data, user) {
     }
   }
   if (fields.status && !['open', 'claimed', 'closed'].includes(fields.status)) throw new BizError(400, '状态值不合法');
-  await db.lostFound.update(id, fields);
-  return detail(id, user);
+  if (fields.type && !['lost', 'found'].includes(fields.type)) throw new BizError(400, '类型只能是 lost 或 found');
+  await db.lostFound.update(Number(id), fields);
+  return detail(Number(id), user);
 }
 
 async function remove(id, user) {
   const item = await db.lostFound.findById(Number(id));
   if (!item) throw new BizError(404, '信息不存在');
   if (item.user_id !== user.id && user.role !== 'admin') throw new BizError(403, '只能删除自己发布的信息');
-  await db.lostFound.remove(id);
+  await db.lostFound.remove(Number(id));
   return { id: Number(id) };
 }
 
@@ -65,7 +66,7 @@ async function claim(id, user) {
   if (!item) throw new BizError(404, '信息不存在');
   if (item.user_id === user.id) throw new BizError(400, '不能认领自己发布的信息');
   if (item.status !== 'open') throw new BizError(400, '该信息已被认领或下架');
-  await db.lostFound.claim(id);
+  await db.lostFound.claim(Number(id));
   await db.notifications.create(item.user_id, '认领提醒', `您发布的「${item.title}」已被认领`);
   return detail(id, user);
 }

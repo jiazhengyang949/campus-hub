@@ -17,8 +17,10 @@ function hasBannedWord(input) {
 
 /** 手机号脱敏：138****8000 */
 function maskPhone(phone) {
-  if (!phone || phone.length < 7) return phone || '';
-  return `${phone.slice(0, 3)}****${phone.slice(-4)}`;
+  if (phone === null || phone === undefined || phone === '') return '';
+  const str = String(phone); // 防御：历史数据中 contact 可能是数字
+  if (str.length < 7) return str;
+  return `${str.slice(0, 3)}****${str.slice(-4)}`;
 }
 
 /** 用户对象输出脱敏：永不返回 password_hash，手机号脱敏 */

@@ -9,7 +9,7 @@
 
 ## 接口调用
 - 统一 baseURL：开发环境 `/api`，由 Vite / HBuilderX 代理到 `http://localhost:3000`
-- 统一请求封装：仅使用 `src/api/request.js`（PC）与 `src/api/request.js`（移动端）中的 axios/uni.request 封装
+- 统一请求封装：仅使用 `src/api/request.js`（PC 端 axios / 移动端 H5 用 fetch，发行小程序时替换为 uni.request）；两端统一响应解析与 401 处理口径
 - Token：登录后存储于 `localStorage` / `uni.setStorageSync('token')`，请求头 `Authorization: Bearer <token>`
 - 统一响应结构 `{ code, message, data }`：code=0 成功，其他为失败；非 0 时统一弹出错误提示
 - 错误处理口径：网络错误提示“网络连接失败，请稍后重试”；业务错误展示后端 message；401 清除 token 并跳转登录

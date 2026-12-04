@@ -18,7 +18,9 @@ request.interceptors.response.use(
     return Promise.reject(res);
   },
   error => {
-    if (error.response?.status === 401) {
+    const isLogin = (error.config?.url || '').includes('/auth/login');
+    if (error.response?.status === 401 && !isLogin) {
+      // 登录过期：清除凭据并跳转（登录接口自身的 401 是“账号或密码错误”，不在此处理）
       localStorage.removeItem('token');
       router.push('/login');
       ElMessage.error('登录已过期，请重新登录');

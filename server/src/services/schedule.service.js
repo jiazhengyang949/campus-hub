@@ -44,6 +44,12 @@ async function update(id, data, user) {
       fields[k] = n;
     }
   }
+  // 与 create 保持一致的范围校验
+  const weekday = fields.weekday ?? s.weekday;
+  const sp = fields.start_period ?? s.start_period;
+  const ep = fields.end_period ?? s.end_period;
+  if (weekday < 1 || weekday > 7) throw new BizError(400, '星期需在 1-7 之间');
+  if (sp < 1 || ep > 12 || sp > ep) throw new BizError(400, '节次不合法（1-12，且开始不晚于结束）');
   await db.schedules.update(Number(id), fields);
   return db.schedules.findById(Number(id));
 }

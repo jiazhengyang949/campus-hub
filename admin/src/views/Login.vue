@@ -49,7 +49,7 @@ async function doLogin() {
     localStorage.setItem('user', JSON.stringify(data.user));
     ElMessage.success('登录成功');
     router.push(route.query.redirect || '/dashboard');
-  } finally { loading.value = false; }
+  } catch (_) { /* 拦截器已提示 */ } finally { loading.value = false; }
 }
 </script>
 

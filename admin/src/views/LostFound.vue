@@ -53,15 +53,18 @@ const statusText = s => ({ open: '待认领', claimed: '已认领', closed: '已
 async function load(page = query.page) {
   query.page = page; loading.value = true;
   try { const d = await lostFoundApi.list({ ...query }); list.value = d.list; total.value = d.total; }
+  catch (_) { /* 拦截器已提示 */ }
   finally { loading.value = false; }
 }
 async function changeStatus(row, status) {
-  await lostFoundApi.update(row.id, { status });
-  ElMessage.success('状态已更新'); load();
+  try { await lostFoundApi.update(row.id, { status }); ElMessage.success('状态已更新'); load(); }
+  catch (_) { /* 拦截器已提示 */ }
 }
 async function remove(row) {
-  await ElMessageBox.confirm(`确认删除「${row.title}」？`, '提示', { type: 'warning' });
-  await lostFoundApi.remove(row.id); ElMessage.success('已删除'); load();
+  try {
+    await ElMessageBox.confirm(`确认删除「${row.title}」？`, '提示', { type: 'warning' });
+    await lostFoundApi.remove(row.id); ElMessage.success('已删除'); load();
+  } catch (_) { /* 用户取消或请求失败 */ }
 }
 onMounted(() => load());
 </script>

@@ -1,4 +1,6 @@
 node_modules/
 dist/
-*.png
 .env
+*.png
+!assets/*.png
+!docs/授权凭证/*.png

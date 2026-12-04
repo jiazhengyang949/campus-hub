@@ -11,7 +11,7 @@
 </template>
 
 <script setup>
-import { ref, computed, defineAsyncComponent } from 'vue';
+import { ref, computed, defineAsyncComponent, onMounted, onUnmounted } from 'vue';
 import Home from './pages/Home.vue';
 import Login from './pages/Login.vue';
 
@@ -37,6 +37,9 @@ function go(key) {
   tab.value = key;
 }
 function onLogged() { tab.value = 'home'; }
+function onExpired() { tab.value = 'login'; }
+onMounted(() => window.addEventListener('auth:expired', onExpired));
+onUnmounted(() => window.removeEventListener('auth:expired', onExpired));
 </script>
 
 <style scoped>

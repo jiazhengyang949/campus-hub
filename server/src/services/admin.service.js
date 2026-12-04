@@ -14,8 +14,8 @@ async function setUserStatus(id, status) {
   if (s !== 0 && s !== 1) throw new BizError(400, '状态只能是 0 或 1');
   const u = await db.users.findById(Number(id));
   if (!u) throw new BizError(404, '用户不存在');
-  await db.users.updateStatus(id, s);
-  return publicUser(await db.users.findById(id));
+  await db.users.updateStatus(Number(id), s);
+  return publicUser(await db.users.findById(Number(id)));
 }
 
 async function stats() {

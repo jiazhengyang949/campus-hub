@@ -9,11 +9,13 @@ export async function request(path, options = {}) {
       ...(options.headers || {})
     }
   });
-  if (res.status === 401) {
+  const json = await res.json().catch(() => ({}));
+  const isLogin = path.includes('/auth/login');
+  if (res.status === 401 && !isLogin) {
     localStorage.removeItem('token');
+    window.dispatchEvent(new CustomEvent('auth:expired')); // 通知 App.vue 切回登录页
     throw new Error('登录已过期，请重新登录');
   }
-  const json = await res.json();
   if (json.code !== 0) throw new Error(json.message || '请求失败');
   return json.data;
 }

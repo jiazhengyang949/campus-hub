@@ -56,19 +56,31 @@ const format = v => v ? new Date(v).toLocaleString('zh-CN', { hour12: false }) :
 async function load() {
   loading.value = true;
   try { const d = await activityApi.list(query); list.value = d.list; total.value = d.total; }
+  catch (_) { /* 拦截器已提示 */ }
   finally { loading.value = false; }
 }
-function openDialog(row) { Object.assign(form, row ? { ...row, start_time: format(row.start_time).replace(/\//g, '-') } : empty()); dialog.value = true; }
+function openDialog(row) {
+  // el-date-picker 的 value-format 为 YYYY-MM-DDTHH:mm:ss，回显时必须用 T 分隔（UTC 显示与本地一致）
+  const start = row ? new Date(row.start_time) : null;
+  Object.assign(form, row
+    ? { ...row, start_time: Number.isNaN(start.getTime()) ? '' : new Date(start.getTime() - start.getTimezoneOffset() * 60000).toISOString().slice(0, 19) }
+    : empty());
+  dialog.value = true;
+}
 async function save() {
   if (!form.title) return ElMessage.warning('请填写活动名称');
-  if (form.id) await activityApi.update(form.id, form);
-  else await activityApi.create(form);
-  ElMessage.success('保存成功'); dialog.value = false; load();
+  try {
+    if (form.id) await activityApi.update(form.id, form);
+    else await activityApi.create(form);
+    ElMessage.success('保存成功'); dialog.value = false; load();
+  } catch (_) { /* 拦截器已提示 */ }
 }
 async function remove(row) {
-  await ElMessageBox.confirm(`确认删除「${row.title}」？`, '提示', { type: 'warning' });
-  await activityApi.remove(row.id); ElMessage.success('已删除'); load();
+  try {
+    await ElMessageBox.confirm(`确认删除「${row.title}」？`, '提示', { type: 'warning' });
+    await activityApi.remove(row.id); ElMessage.success('已删除'); load();
+  } catch (_) { /* 用户取消或请求失败，拦截器已提示 */ }
 }
-async function showSignups(row) { signups.value = await activityApi.signups(row.id); signupDialog.value = true; }
+async function showSignups(row) { try { signups.value = await activityApi.signups(row.id); signupDialog.value = true; } catch (_) {} }
 onMounted(() => load());
 </script>

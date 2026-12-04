@@ -81,8 +81,8 @@ CREATE TABLE IF NOT EXISTS notifications (
 
 -- 演示账号：admin / 123456（学生账号 student / 123456）
 INSERT INTO users (username, password_hash, nickname, phone, role)
-SELECT 'admin', '$2a$10$K1z2xQ7YV0mN3wR8tGvH2eOqL9sJ4kF6dA8pB5nC1mX3zE7uI0aG.', '管理员', '13800000000', 'admin'
+SELECT 'admin', '$2a$10$NdpBeweVnhQBhRGg3jbYf.qxEENIuPaS0F99RMQMXl7UYQ2Pd74/e', '管理员', '13800000000', 'admin'
 WHERE NOT EXISTS (SELECT 1 FROM users WHERE username='admin');
 INSERT INTO users (username, password_hash, nickname, phone, role)
-SELECT 'student', '$2a$10$K1z2xQ7YV0mN3wR8tGvH2eOqL9sJ4kF6dA8pB5nC1mX3zE7uI0aG.', '同学', '13900000000', 'student'
+SELECT 'student', '$2a$10$NdpBeweVnhQBhRGg3jbYf.qxEENIuPaS0F99RMQMXl7UYQ2Pd74/e', '同学', '13900000000', 'student'
 WHERE NOT EXISTS (SELECT 1 FROM users WHERE username='student');
