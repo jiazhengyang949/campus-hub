@@ -48,7 +48,7 @@ async function update(id, data, user) {
     }
   }
   if (fields.status && !['open', 'claimed', 'closed'].includes(fields.status)) throw new BizError(400, '状态值不合法');
-  if (fields.type && !['lost', 'found'].includes(fields.type)) throw new BizError(400, '类型只能是 lost 或 found');
+  if (fields.type !== undefined && !['lost', 'found'].includes(fields.type)) throw new BizError(400, '类型只能是 lost 或 found');
   await db.lostFound.update(Number(id), fields);
   return detail(Number(id), user);
 }

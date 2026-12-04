@@ -26,6 +26,6 @@ import { adminApi } from '../api';
 const list = ref([]); const total = ref(0); const loading = ref(false);
 const query = reactive({ page: 1, limit: 10 });
 async function load() { loading.value = true; try { const d = await adminApi.users(query); list.value = d.list; total.value = d.total; } catch (_) { /* 拦截器已提示 */ } finally { loading.value = false; } }
-async function toggle(row) { await adminApi.setStatus(row.id, row.status === 1 ? 0 : 1); ElMessage.success('状态已更新'); load(); }
+async function toggle(row) { try { await adminApi.setStatus(row.id, row.status === 1 ? 0 : 1); ElMessage.success('状态已更新'); load(); } catch (_) { /* 拦截器已提示 */ } }
 onMounted(() => load());
 </script>

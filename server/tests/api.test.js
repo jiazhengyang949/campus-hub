@@ -176,6 +176,8 @@ test('更新非法枚举与越界节次被拒绝', async () => {
   const lf = await call('POST', '/api/lost-found', { type: 'lost', title: '枚举校验测试', contact: '13900000000' }, token);
   const bad = await call('PUT', `/api/lost-found/${lf.json.data.id}`, { type: 'INVALID_TYPE' }, token);
   assert.ok(bad.json.code !== 0);
+  const emptyType = await call('PUT', `/api/lost-found/${lf.json.data.id}`, { type: '' }, token);
+  assert.ok(emptyType.json.code !== 0, '空字符串 type 也应被拒绝');
   const sched = await call('POST', '/api/schedules', { course_name: '边界测试', weekday: 1, start_period: 1, end_period: 2 }, token);
   const badSched = await call('PUT', `/api/schedules/${sched.json.data.id}`, { weekday: 9 }, token);
   assert.ok(badSched.json.code !== 0);

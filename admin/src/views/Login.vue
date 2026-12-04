@@ -40,9 +40,9 @@ const rules = {
 };
 
 async function doLogin() {
-  await formRef.value.validate();
   loading.value = true;
   try {
+    await formRef.value.validate();
     const data = await authApi.login(form);
     if (data.user.role !== 'admin') { ElMessage.error('仅管理员可登录管理端'); return; }
     localStorage.setItem('token', data.token);
