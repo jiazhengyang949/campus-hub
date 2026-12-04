@@ -1,0 +1,21 @@
+{
+  "pages": [
+    { "path": "pages/Home", "style": { "navigationBarTitleText": "首页" } },
+    { "path": "pages/LostFound", "style": { "navigationBarTitleText": "失物招领" } },
+    { "path": "pages/Activities", "style": { "navigationBarTitleText": "校园活动" } },
+    { "path": "pages/Schedule", "style": { "navigationBarTitleText": "我的课表" } },
+    { "path": "pages/Mine", "style": { "navigationBarTitleText": "我的" } },
+    { "path": "pages/Login", "style": { "navigationBarTitleText": "登录" } }
+  ],
+  "globalStyle": { "navigationBarBackgroundColor": "#4f46e5", "navigationBarTextStyle": "white", "backgroundColor": "#f7f8fc" },
+  "tabBar": {
+    "color": "#9ca3af", "selectedColor": "#4f46e5",
+    "list": [
+      { "pagePath": "pages/Home", "text": "首页" },
+      { "pagePath": "pages/LostFound", "text": "失物" },
+      { "pagePath": "pages/Activities", "text": "活动" },
+      { "pagePath": "pages/Schedule", "text": "课表" },
+      { "pagePath": "pages/Mine", "text": "我的" }
+    ]
+  }
+}

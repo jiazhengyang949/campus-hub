@@ -1,0 +1,27 @@
+# 项目统一开发规范（PC 端与移动端共用）
+
+## 命名
+- 文件/目录：小写 kebab-case，如 `lost-found-list.vue`、`request.js`
+- 组件名：PascalCase，如 `ActivityCard`
+- 变量/函数：camelCase；常量：UPPER_SNAKE_CASE
+- 接口路径：RESTful，复数名词，如 `/api/lost-found`、`/api/activities`
+- 数据库表：小写下划线，如 `lost_found`、`activity_signups`
+
+## 接口调用
+- 统一 baseURL：开发环境 `/api`，由 Vite / HBuilderX 代理到 `http://localhost:3000`
+- 统一请求封装：仅使用 `src/api/request.js`（PC）与 `src/api/request.js`（移动端）中的 axios/uni.request 封装
+- Token：登录后存储于 `localStorage` / `uni.setStorageSync('token')`，请求头 `Authorization: Bearer <token>`
+- 统一响应结构 `{ code, message, data }`：code=0 成功，其他为失败；非 0 时统一弹出错误提示
+- 错误处理口径：网络错误提示“网络连接失败，请稍后重试”；业务错误展示后端 message；401 清除 token 并跳转登录
+
+## 样式
+- 主色：`#4f46e5`（靛蓝）；成功 `#16a34a`；警告 `#f59e0b`；危险 `#dc2626`
+- 圆角：卡片 12px，按钮 8px；间距以 4px 为基数
+- 移动端字体不小于 14px，适老化场景不小于 16px
+- 所有 AIGC 素材在界面上必须有可见的“AI 生成”标识
+
+## 代码质量
+- 不提交 console.log 调试语句；不把密钥、token 硬编码进源码
+- 列表接口必须分页，limit 上限 50
+- 用户输入不得直接以 v-html / v-html 等价方式渲染
+- 每个新增接口必须同步更新 `docs/接口文档.md`
