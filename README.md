@@ -82,15 +82,19 @@ pm2 logs campus-hub-server     # 查看日志
 pm2 stop campus-hub-server     # 停止
 ```
 
-## Git 初始化
+## Git 仓库
+
+本工程已在 `campus-service/` 目录下初始化 Git 仓库，当前位于 `develop` 分支，已有 6 次提交（初始工程 + 5 轮审查修复）。**无需再次执行 `git init`。**
+
+首次推送到远程仓库时执行：
 
 ```bash
-git init
-git checkout -b develop
-git add . && git commit -m "feat: 初始化 CampusHub 全栈工程"
+cd campus-service
+git remote add origin <你的远程仓库地址>
+git push -u origin develop
 ```
 
-分支规范：`main` / `develop` / `feature-xxx`；提交格式：`feat: 新增商品列表接口`。
+分支规范：`main` / `develop` / `feature-xxx` / `fix-xxx`；提交格式：`<type>: <描述>`，如 `feat: 新增商品列表接口`。推送后请把远程仓库地址填入《需求与设计说明书》§九 和《需求实现对照表》§六。
 
 ## 提交打包
 
