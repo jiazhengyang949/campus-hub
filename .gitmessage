@@ -1,0 +1,15 @@
+# <type>: <简短描述>（不超过 50 字）
+#
+# type 取值：
+#   feat    新增功能
+#   fix     修复缺陷
+#   docs    文档改动
+#   test    测试相关
+#   refactor 重构（不改功能）
+#   chore   构建/配置/依赖等杂项
+#
+# 示例：feat: 新增商品列表接口
+#       fix: 修复分页越界
+#
+# 约定：main 为可发布分支，develop 为开发主分支，
+#       feature-xxx 为功能分支，fix-xxx 为修复分支。

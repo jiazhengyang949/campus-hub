@@ -85,17 +85,26 @@ pm2 stop campus-hub-server     # 停止
 
 ## Git 仓库
 
-本工程已在 `campus-service/` 目录下初始化 Git 仓库，当前位于 `develop` 分支，已有 6 次提交（初始工程 + 5 轮审查修复）。**无需再次执行 `git init`。**
+本工程已在 `campus-service/` 目录下初始化 Git 仓库，现有 `main`（可发布）与 `develop`（开发主分支）两个分支，当前检出 `develop`。**无需再次执行 `git init`。**
 
 首次推送到远程仓库时执行：
 
 ```bash
 cd campus-service
 git remote add origin <你的远程仓库地址>
+git push -u origin main
 git push -u origin develop
 ```
 
-分支规范：`main` / `develop` / `feature-xxx` / `fix-xxx`；提交格式：`<type>: <描述>`，如 `feat: 新增商品列表接口`。推送后请把远程仓库地址填入《需求与设计说明书》§九 和《需求实现对照表》§六。
+分支规范：`main` / `develop` / `feature-xxx` / `fix-xxx`。日常在 `develop` 上开发，功能改动从 `develop` 切 `feature-xxx`，修复切 `fix-xxx`，验收后合回 `develop`，发布时合并到 `main`。
+
+提交格式：`<type>: <描述>`，如 `feat: 新增商品列表接口`。仓库内已放置提交模板 `.gitmessage`，启用后 `git commit` 会自动提示 type 取值：
+
+```bash
+git config commit.template .gitmessage
+```
+
+现有提交均遵循该格式（`feat:` / `fix:` / `docs:`）。推送后请把远程仓库地址填入《需求与设计说明书》§九 和《需求实现对照表》§六。
 
 ## 提交打包
 
