@@ -1,0 +1,82 @@
+########## 检查1：SQL注入（恶意参数实测） ##########
+[命令] curl -X POST /api/auth/login -d '{"username":"admin' OR '1'='1","password":"anything"}'
+{"code":401,"message":"账号或密码错误","data":null}
+[HTTP 401]
+[命令] curl /api/lost-found?keyword=%27%20OR%201%3D1--  (注入keyword)
+{"code":0,"message":"success","data":{"list":[],"total":0,"page":1,"limit":10}}
+[HTTP 200]
+
+########## 检查2：XSS（提交<script>标签） ##########
+[命令] curl -X POST /api/lost-found -d '{"title":"<script>alert(1)</script>测试","type":"lost"}'
+{"code":0,"message":"发布成功","data":{"id":4,"user_id":1,"type":"lost","title":"测试","category":"other","description":"xss test","location":"test","image_url":"","contact":"13800000000","status":"open","created_at":"2026-12-13T06:56:46.027Z"}}
+[核对] 回读列表里该标题是否已转义：
+########## 检查3：越权访问（低权限访问高权限接口） ##########
+[命令] 学生token访问管理员接口 POST /api/activities
+{"code":403,"message":"无权限访问","data":null}
+[HTTP 403]
+[命令] 学生token访问管理员接口 GET /api/admin/users
+{"code":403,"message":"无权限访问","data":null}
+[HTTP 403]
+
+########## 检查4：敏感信息（接口返回 + 前端存储检查） ##########
+[命令] 学生登录响应（检查是否含password_hash）:
+{"code":0,"message":"登录成功","data":{"token":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MiwidXNlcm5hbWUiOiJzdHVkZW50Iiwicm9sZSI6InN0dWRlbnQiLCJpYXQiOjE3OTcxNDUwMDUsImV4cCI6MTc5Nzc0OTgwNX0.aQLuFTwAbpCufQGcc3AewBRW6UVFLPKA3e7CTLTtuPQ","user":{"id":2,"username":"student","nickname":"同学","phone":"139****0000","role":"student","status":1,"created_at":"2026-12-13T06:56:27.715Z"}}}
+[命令] grep 前端源码中的 localStorage/token 存储键:
+C:/Users/杨家正/WorkBuddy/2026-12-04-18-57-52/campus-service/admin/src/api/request.js:8:  const token = localStorage.getItem('token');
+C:/Users/杨家正/WorkBuddy/2026-12-04-18-57-52/campus-service/admin/src/api/request.js:9:  if (token) config.headers.Authorization = `Bearer ${token}`;
+C:/Users/杨家正/WorkBuddy/2026-12-04-18-57-52/campus-service/admin/src/api/request.js:24:      localStorage.removeItem('token');
+C:/Users/杨家正/WorkBuddy/2026-12-04-18-57-52/campus-service/mobile/src/api/request.js:18:    const token = uni.getStorageSync('token') || '';
+C:/Users/杨家正/WorkBuddy/2026-12-04-18-57-52/campus-service/mobile/src/api/request.js:25:        ...(token ? { Authorization: `Bearer ${token}` } : {})
+C:/Users/杨家正/WorkBuddy/2026-12-04-18-57-52/campus-service/mobile/src/api/request.js:30:          uni.removeStorageSync('token');
+[命令] grep 登录响应构建处是否剔除password_hash:
+26:/** 用户对象输出脱敏：永不返回 password_hash，手机号脱敏 */
+29:  const { password_hash, ...rest } = user;
+########## 检查7：接口限流（高频请求） ##########
+[命令] 连续请求 /api/auth/login 观察429:
+第 9 次 => 429 {"code":429,"message":"尝试次数过多，请稍后再试","data":null}
+########## 检查6：开源引用声明（依赖许可证） ##########
+[命令] grep package.json 中的依赖:
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "express-rate-limit": "^7.4.0",
+    "jsonwebtoken": "^9.0.2",
+    "mysql2": "^3.11.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.4"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
+########## 检查5：AI素材标识（可见水印） ##########
+[命令] 检查6张WebP均有AI生成水印(用strings找水印文本+逐张目视核验记录):
+  assets/activity-aigc.webp         88432 bytes
+  assets/activity-volunteer.webp   102242 bytes
+  assets/found-headphones.webp      36666 bytes
+  assets/logo.webp                  24860 bytes
+  assets/lost-book.webp             72482 bytes
+  assets/lost-card.webp             13624 bytes
+[目视核验] logo.webp右下角黑底白字'AI生成'; activity-volunteer.webp右下角'AI生成/WORKBUDDY'; 其余4张同类角标 — 已用ViewImage逐张确认
+[命令] 页面固定声明:
+admin/src/views/Login.vue:21:      <p class="ai-badge">部分图片由 AI 生成 · 详见素材来源与授权清单</p>
+mobile/src/pages/Home.vue:34:    <view class="ai-footer">部分图片由 AI 生成 · CampusHub 智慧校园</view>
+########## 检查8：移动端兼容性（双端构建产物） ##########
+[命令] ls mobile/dist/build/mp-weixin (微信小程序产物):
+App.wxml
+api
+app.js
+app.json
+app.wxss
+common
+pages
+project.config.json
+static
+[命令] H5产物:
+assets
+index.html
+static
+[证据抓取完成]
