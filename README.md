@@ -89,11 +89,13 @@ pm2 stop campus-hub-server     # 停止
 
 本工程已在 `campus-service/` 目录下初始化 Git 仓库，现有 `main`（可发布）与 `develop`（开发主分支）两个分支，当前检出 `develop`。**无需再次执行 `git init`。**
 
-首次推送到远程仓库时执行：
+**远程仓库已配置并推送完成**：https://github.com/jiazhengyang949/campus-hub.git （仓库名 `campus-hub`，origin 已绑定，main + develop 均已推送，本地与远端同步）。
+
+如需重新绑定远端，执行：
 
 ```bash
 cd campus-service
-git remote add origin <你的远程仓库地址>
+git remote add origin https://github.com/jiazhengyang949/campus-hub.git
 git push -u origin main
 git push -u origin develop
 ```
@@ -106,7 +108,7 @@ git push -u origin develop
 git config commit.template .gitmessage
 ```
 
-现有提交均遵循该格式（`feat:` / `fix:` / `docs:`）。推送后请把远程仓库地址填入《需求与设计说明书》§九 和《需求实现对照表》§六。
+现有提交均遵循该格式（`feat:` / `fix:` / `docs:`）。仓库地址已填入《需求与设计说明书》§九 和《需求实现对照表》§五/§六。
 
 ## 提交打包
 
